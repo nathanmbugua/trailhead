@@ -1,0 +1,667 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Trailhead — find your next path</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,300..900;1,9..144,300..900&family=Inter:wght@400;500;600;700&display=swap');
+
+  :root {
+    --ink: #1A1D2E;
+    --ink-soft: #262B42;
+    --paper: #F5F0E6;
+    --paper-dim: #E9E2D3;
+    --rust: #E8643C;
+    --rust-dim: #C24F2C;
+    --teal: #5FA8A0;
+    --brass: #C9A876;
+    --line: rgba(245,240,230,0.14);
+  }
+
+  * { box-sizing: border-box; }
+
+  body {
+    margin: 0;
+    background: var(--ink);
+    color: var(--paper);
+    font-family: 'Inter', sans-serif;
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  .app {
+    max-width: 720px;
+    margin: 0 auto;
+    padding: 32px 24px 80px;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+  }
+
+  /* ---------- Trail header ---------- */
+  .trail {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    margin-bottom: 48px;
+    padding: 4px 0;
+  }
+  .trail-dot {
+    width: 9px;
+    height: 9px;
+    border-radius: 50%;
+    background: var(--paper-dim);
+    opacity: 0.35;
+    flex-shrink: 0;
+    transition: all 0.4s ease;
+  }
+  .trail-dot.done {
+    background: var(--rust);
+    opacity: 1;
+  }
+  .trail-dot.current {
+    background: var(--paper);
+    opacity: 1;
+    transform: scale(1.3);
+    box-shadow: 0 0 0 4px rgba(245,240,230,0.15);
+  }
+  .trail-line {
+    flex: 1;
+    height: 1px;
+    background: var(--paper-dim);
+    opacity: 0.2;
+  }
+  .trail-line.done { background: var(--rust); opacity: 0.6; }
+
+  /* ---------- Step shell ---------- */
+  .step { display: none; flex: 1; flex-direction: column; }
+  .step.active { display: flex; animation: stepIn 0.5s ease both; }
+  @keyframes stepIn {
+    from { opacity: 0; transform: translateY(14px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  .eyebrow {
+    font-size: 13px;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--brass);
+    font-weight: 600;
+    margin-bottom: 14px;
+  }
+
+  h1 {
+    font-family: 'Fraunces', serif;
+    font-weight: 600;
+    font-style: italic;
+    font-size: clamp(28px, 5vw, 40px);
+    line-height: 1.15;
+    margin: 0 0 36px;
+    max-width: 560px;
+  }
+
+  .options {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+
+  .option {
+    background: var(--ink-soft);
+    border: 1px solid var(--line);
+    border-radius: 14px;
+    padding: 18px 20px;
+    text-align: left;
+    color: var(--paper);
+    font-family: 'Inter', sans-serif;
+    font-size: 16px;
+    font-weight: 500;
+    cursor: pointer;
+    transition: border-color 0.2s ease, background 0.2s ease, transform 0.15s ease;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+  }
+  .option:hover {
+    border-color: var(--rust);
+    background: #2D3350;
+    transform: translateX(2px);
+  }
+  .option.selected {
+    border-color: var(--rust);
+    background: rgba(232,100,60,0.12);
+  }
+  .option .check {
+    width: 18px; height: 18px;
+    border-radius: 50%;
+    border: 1.5px solid var(--paper-dim);
+    flex-shrink: 0;
+    opacity: 0.5;
+    transition: all 0.2s ease;
+  }
+  .option.selected .check {
+    background: var(--rust);
+    border-color: var(--rust);
+    opacity: 1;
+  }
+  .hint {
+    font-size: 13px;
+    color: var(--paper);
+    opacity: 0.45;
+    margin-top: -24px;
+    margin-bottom: 24px;
+  }
+
+  /* ---------- Nav buttons ---------- */
+  .nav {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-top: 40px;
+    gap: 16px;
+  }
+  .btn {
+    font-family: 'Inter', sans-serif;
+    font-weight: 600;
+    font-size: 15px;
+    border: none;
+    border-radius: 10px;
+    padding: 14px 26px;
+    cursor: pointer;
+    transition: transform 0.15s ease, opacity 0.2s ease;
+  }
+  .btn:active { transform: scale(0.97); }
+  .btn-primary {
+    background: var(--rust);
+    color: var(--paper);
+    margin-left: auto;
+  }
+  .btn-primary:disabled {
+    opacity: 0.3;
+    cursor: not-allowed;
+  }
+  .btn-primary:not(:disabled):hover { background: var(--rust-dim); }
+  .btn-ghost {
+    background: transparent;
+    color: var(--paper);
+    opacity: 0.55;
+    padding: 14px 8px;
+  }
+  .btn-ghost:hover { opacity: 0.9; }
+
+  /* ---------- Intro ---------- */
+  .intro-mark {
+    font-family: 'Fraunces', serif;
+    font-style: italic;
+    font-size: 15px;
+    color: var(--teal);
+    margin-bottom: 8px;
+  }
+  .intro p {
+    font-size: 16.5px;
+    line-height: 1.65;
+    opacity: 0.85;
+    max-width: 520px;
+  }
+
+  /* ---------- Results ---------- */
+  .results-head { margin-bottom: 8px; }
+  .results-head .eyebrow { color: var(--teal); }
+  .results-sub {
+    opacity: 0.7;
+    font-size: 15px;
+    margin-bottom: 36px;
+    max-width: 540px;
+    line-height: 1.6;
+  }
+
+  .path-card {
+    background: var(--ink-soft);
+    border: 1px solid var(--line);
+    border-radius: 18px;
+    padding: 28px 26px;
+    margin-bottom: 18px;
+    position: relative;
+    overflow: hidden;
+  }
+  .path-card::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0;
+    width: 4px; height: 100%;
+    background: var(--rust);
+  }
+  .path-card.alt::before { background: var(--teal); }
+  .path-card.alt2::before { background: var(--brass); }
+
+  .path-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 16px;
+    margin-bottom: 6px;
+  }
+  .path-name {
+    font-family: 'Fraunces', serif;
+    font-weight: 600;
+    font-size: 22px;
+  }
+  .path-fit {
+    font-size: 12px;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--rust);
+    font-weight: 700;
+    white-space: nowrap;
+    padding-top: 4px;
+  }
+  .path-card.alt .path-fit { color: var(--teal); }
+  .path-card.alt2 .path-fit { color: var(--brass); }
+
+  .path-desc {
+    opacity: 0.8;
+    font-size: 15px;
+    line-height: 1.6;
+    margin-bottom: 18px;
+  }
+
+  .path-meta {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 14px;
+    margin-bottom: 18px;
+    padding: 14px 0;
+    border-top: 1px solid var(--line);
+    border-bottom: 1px solid var(--line);
+  }
+  .meta-item .meta-label {
+    font-size: 11px;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    opacity: 0.5;
+    margin-bottom: 4px;
+  }
+  .meta-item .meta-val {
+    font-size: 14px;
+    font-weight: 600;
+  }
+
+  .pros-cons {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 16px;
+    margin-bottom: 18px;
+  }
+  .pc-col .pc-label {
+    font-size: 11px;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    font-weight: 700;
+    margin-bottom: 8px;
+    opacity: 0.6;
+  }
+  .pc-col ul { margin: 0; padding-left: 18px; font-size: 13.5px; line-height: 1.55; opacity: 0.85;}
+  .pc-col li { margin-bottom: 4px; }
+
+  .first-step {
+    background: rgba(245,240,230,0.05);
+    border-radius: 10px;
+    padding: 14px 16px;
+    font-size: 14px;
+    line-height: 1.5;
+  }
+  .first-step b { color: var(--brass); }
+
+  .restart {
+    text-align: center;
+    margin-top: 40px;
+  }
+
+  @media (max-width: 520px) {
+    .pros-cons { grid-template-columns: 1fr; }
+    .path-meta { grid-template-columns: 1fr; gap: 10px; }
+  }
+
+  .progress-label {
+    font-size: 12px;
+    opacity: 0.4;
+    margin-top: 10px;
+    letter-spacing: 0.04em;
+  }
+</style>
+</head>
+<body>
+
+<div class="app">
+  <div class="trail" id="trailIndicator"></div>
+
+  <!-- Intro -->
+  <div class="step active" data-step="intro">
+    <div class="intro">
+      <div class="intro-mark">trailhead</div>
+      <h1>You're not behind.<br>You just haven't picked a trail yet.</h1>
+      <p>Skipping college doesn't mean skipping a plan. Answer a few honest questions and get a short list of real paths worth looking into — trades, the military, certifications, working, and more — with actual costs, timelines, and a first step for each.</p>
+      <p style="opacity:0.5; font-size:14px; margin-top:18px;">Takes about 2 minutes. Nothing is saved or sent anywhere.</p>
+    </div>
+    <div class="nav">
+      <div></div>
+      <button class="btn btn-primary" onclick="goTo(1)">Start →</button>
+    </div>
+  </div>
+
+  <!-- Step 1: interests -->
+  <div class="step" data-step="1">
+    <div class="eyebrow">Step 1 of 5</div>
+    <h1>What kind of work sounds tolerable — even good — most days?</h1>
+    <div class="hint">Pick as many as actually feel true. No wrong answers.</div>
+    <div class="options" id="opt-interests"></div>
+    <div class="nav">
+      <button class="btn btn-ghost" onclick="goTo(0)">← Back</button>
+      <button class="btn btn-primary" id="next1" onclick="goTo(2)" disabled>Continue →</button>
+    </div>
+  </div>
+
+  <!-- Step 2: constraints -->
+  <div class="step" data-step="2">
+    <div class="eyebrow">Step 2 of 5</div>
+    <h1>What's actually true about your situation right now?</h1>
+    <div class="hint">Pick what applies — this shapes what's realistic, not what's ideal.</div>
+    <div class="options" id="opt-constraints"></div>
+    <div class="nav">
+      <button class="btn btn-ghost" onclick="goTo(1)">← Back</button>
+      <button class="btn btn-primary" onclick="goTo(3)">Continue →</button>
+    </div>
+  </div>
+
+  <!-- Step 3: timeline -->
+  <div class="step" data-step="3">
+    <div class="eyebrow">Step 3 of 5</div>
+    <h1>How fast do you want to be earning real money?</h1>
+    <div class="options" id="opt-timeline"></div>
+    <div class="nav">
+      <button class="btn btn-ghost" onclick="goTo(2)">← Back</button>
+      <button class="btn btn-primary" id="next3" onclick="goTo(4)" disabled>Continue →</button>
+    </div>
+  </div>
+
+  <!-- Step 4: risk/structure -->
+  <div class="step" data-step="4">
+    <div class="eyebrow">Step 4 of 5</div>
+    <h1>Be honest — do you want structure, or room to figure it out yourself?</h1>
+    <div class="options" id="opt-structure"></div>
+    <div class="nav">
+      <button class="btn btn-ghost" onclick="goTo(3)">← Back</button>
+      <button class="btn btn-primary" id="next4" onclick="showResults()" disabled>See my paths →</button>
+    </div>
+  </div>
+
+  <!-- Results -->
+  <div class="step" data-step="results">
+    <div class="results-head">
+      <div class="eyebrow">Your trailhead</div>
+      <h1 style="margin-bottom:8px;">A few real paths worth a closer look</h1>
+    </div>
+    <div class="results-sub">Not a verdict — a shortlist. Look up one real local example of each before deciding anything.</div>
+    <div id="resultsList"></div>
+    <div class="restart">
+      <button class="btn btn-ghost" onclick="goTo(0); resetAll();">↺ Start over</button>
+    </div>
+  </div>
+</div>
+
+<script>
+const steps = ['intro','1','2','3','4','results'];
+let current = 0;
+
+const state = {
+  interests: new Set(),
+  constraints: new Set(),
+  timeline: null,
+  structure: null
+};
+
+function renderTrail() {
+  const el = document.getElementById('trailIndicator');
+  el.innerHTML = '';
+  const totalDots = 5; // intro counts as pre-trail, dots = steps 1-4 + results
+  for (let i = 1; i <= 5; i++) {
+    const dot = document.createElement('div');
+    dot.className = 'trail-dot';
+    if (current > i) dot.classList.add('done');
+    else if (current === i) dot.classList.add('current');
+    el.appendChild(dot);
+    if (i < 5) {
+      const line = document.createElement('div');
+      line.className = 'trail-line';
+      if (current > i) line.classList.add('done');
+      el.appendChild(line);
+    }
+  }
+}
+
+function goTo(stepIndex) {
+  document.querySelectorAll('.step').forEach(s => s.classList.remove('active'));
+  document.querySelector(`.step[data-step="${steps[stepIndex]}"]`).classList.add('active');
+  current = stepIndex;
+  renderTrail();
+  window.scrollTo({top:0, behavior:'smooth'});
+}
+
+// ---------------- Option data ----------------
+const interestOptions = [
+  ["hands", "Working with my hands — building, fixing, making things"],
+  ["people", "Talking to and helping people directly"],
+  ["systems", "Organizing, planning, or managing how things run"],
+  ["outdoors", "Being outside or moving around, not stuck at a desk"],
+  ["tech", "Computers, tools, or tech — even without a CS degree"],
+  ["unsure", "Honestly not sure yet — and that's fine"]
+];
+
+const constraintOptions = [
+  ["money_now", "I need income soon — can't go long without pay"],
+  ["no_debt", "I really don't want to take on debt"],
+  ["flexible_location", "I could relocate if it was worth it"],
+  ["family", "I'm supporting myself or helping family financially"],
+  ["unsure_c", "Nothing urgent — I have some breathing room"]
+];
+
+const timelineOptions = [
+  ["fast", "Within a few months", "fast"],
+  ["mid", "Within about a year", "mid"],
+  ["long", "I'm fine investing 1–4 years if it pays off", "long"]
+];
+
+const structureOptions = [
+  ["structured", "Structure — tell me the steps, I'll follow them", "structured"],
+  ["independent", "Independence — let me figure it out my own way", "independent"],
+  ["mixed", "A mix — some guidance, but room to adapt", "mixed"]
+];
+
+function buildMultiOptions(containerId, options, stateSet, enableBtnId) {
+  const container = document.getElementById(containerId);
+  container.innerHTML = '';
+  options.forEach(([key, label]) => {
+    const div = document.createElement('div');
+    div.className = 'option';
+    div.innerHTML = `<span>${label}</span><span class="check"></span>`;
+    div.onclick = () => {
+      if (stateSet.has(key)) { stateSet.delete(key); div.classList.remove('selected'); }
+      else { stateSet.add(key); div.classList.add('selected'); }
+      if (enableBtnId) document.getElementById(enableBtnId).disabled = stateSet.size === 0;
+    };
+    container.appendChild(div);
+  });
+}
+
+function buildSingleOptions(containerId, options, onPick, enableBtnId) {
+  const container = document.getElementById(containerId);
+  container.innerHTML = '';
+  options.forEach(([key, label]) => {
+    const div = document.createElement('div');
+    div.className = 'option';
+    div.innerHTML = `<span>${label}</span><span class="check"></span>`;
+    div.onclick = () => {
+      container.querySelectorAll('.option').forEach(o => o.classList.remove('selected'));
+      div.classList.add('selected');
+      onPick(key);
+      if (enableBtnId) document.getElementById(enableBtnId).disabled = false;
+    };
+    container.appendChild(div);
+  });
+}
+
+buildMultiOptions('opt-interests', interestOptions, state.interests, 'next1');
+buildMultiOptions('opt-constraints', constraintOptions, state.constraints, null);
+buildSingleOptions('opt-timeline', timelineOptions, (k) => state.timeline = k, 'next3');
+buildSingleOptions('opt-structure', structureOptions, (k) => state.structure = k, 'next4');
+
+// ---------------- Path data ----------------
+const paths = {
+  trades: {
+    name: "Skilled Trades & Apprenticeships",
+    desc: "Electrician, plumber, HVAC, welding, and similar. You get paid while you train, and most apprenticeships take 2–4 years to become fully licensed.",
+    timeline: "2–4 yrs to licensed",
+    cost: "Little to none — paid to learn",
+    startPay: "$18–25/hr to start",
+    pros: ["Earn from day one, no big debt", "Steady demand, hard to outsource or automate", "Clear path to running your own business later"],
+    cons: ["Physically demanding work", "Licensing requirements vary a lot by state", "Slower to start if no local apprenticeship openings"],
+    firstStep: "Search \"[your state] electrician apprenticeship\" or check your local IBEW/union office and a couple of nonunion contractors this week."
+  },
+  military: {
+    name: "Military Service",
+    desc: "Active duty in a branch of the armed forces. Comes with training in a specific job field, steady pay, healthcare, and education benefits for later.",
+    timeline: "4–8 yr typical commitment",
+    cost: "None — you're paid",
+    startPay: "~$2,300+/mo + housing/food",
+    pros: ["Training, healthcare, and housing covered", "GI Bill can fund college or trade school after", "Structure and clear advancement path"],
+    cons: ["Multi-year commitment, can include deployment", "Less personal flexibility day-to-day", "Job placement isn't always guaranteed"],
+    firstStep: "Talk to a recruiter from more than one branch before deciding — ask specifically what jobs (not just branches) are open right now."
+  },
+  direct_work: {
+    name: "Entry-Level Work + Learn on the Job",
+    desc: "Start working now in retail, logistics, food service, or an entry role at a company you're interested in, and grow from there.",
+    timeline: "Immediate",
+    cost: "None",
+    startPay: "$13–20/hr depending on role/area",
+    pros: ["Fastest path to a paycheck", "No upfront cost or commitment", "Real experience, references, and a sense of what you like/dislike"],
+    cons: ["Slower wage growth without a specific skill", "Less structured advancement", "Can feel directionless if you don't pair it with a goal"],
+    firstStep: "Pick 3 companies you'd actually want to work for (not just any job) and apply directly this week, even for an entry role."
+  },
+  certification: {
+    name: "Short Certifications (3–12 months)",
+    desc: "Focused training for a specific job — IT support, medical billing, EMT, CDL driving, bookkeeping, and similar — without a 4-year commitment.",
+    timeline: "3–12 months",
+    cost: "$500–$8,000 depending on program",
+    startPay: "$16–24/hr depending on field",
+    pros: ["Fast, specific, and resume-ready", "Far cheaper than a 4-year degree", "Good option if you know roughly what field interests you"],
+    cons: ["Quality varies a lot — some programs are not worth the cost", "Still requires picking a specific lane", "Job placement depends on the program's reputation"],
+    firstStep: "Look up your state's community college (not a for-profit ad you saw online) and see what certificate programs they offer — they're usually cheaper and more legitimate."
+  },
+  entrepreneurial: {
+    name: "Self-Directed / Freelance / Build Something",
+    desc: "Freelancing, content, a small service business, or building your own thing using skills you already have — including AI tools.",
+    timeline: "Ongoing, income ramps slowly",
+    cost: "Low, but income is unpredictable",
+    startPay: "Variable — could be $0 or could be more than a job",
+    pros: ["Total control over what you work on", "Can start immediately, no application process", "Skills compound — this can turn into a real career or business"],
+    cons: ["No guaranteed income, especially early on", "Requires a lot of self-discipline with no external structure", "Best paired with some financial cushion or part-time income"],
+    firstStep: "Give yourself a 90-day trial: pick one skill or service, find 3 real people who'd pay for it, and see what happens — before going all-in."
+  },
+  service_program: {
+    name: "National Service Programs (AmeriCorps, City Year, etc.)",
+    desc: "Paid, structured service programs — often education or community-focused — that come with a living stipend and an education award afterward.",
+    timeline: "10–12 months typical term",
+    cost: "None — paid stipend",
+    startPay: "Modest stipend + education award after",
+    pros: ["Real structure and mentorship", "Builds a strong resume for nonprofit, education, or public service work", "Education award can fund certifications or school later"],
+    cons: ["Stipends are modest, not a long-term income plan", "Best as a stepping stone, not a final destination", "Competitive placements in some cities"],
+    firstStep: "Look up AmeriCorps and City Year openings in your state and see what positions are open for the next term."
+  }
+};
+
+function scorePaths() {
+  const scores = {};
+  Object.keys(paths).forEach(k => scores[k] = 0);
+
+  if (state.interests.has('hands')) scores.trades += 3;
+  if (state.interests.has('people')) { scores.service_program += 2; scores.military += 1; }
+  if (state.interests.has('systems')) { scores.certification += 1; scores.entrepreneurial += 1; }
+  if (state.interests.has('outdoors')) scores.trades += 1;
+  if (state.interests.has('tech')) { scores.certification += 2; scores.entrepreneurial += 2; }
+  if (state.interests.has('unsure')) { scores.direct_work += 1; scores.service_program += 1; }
+
+  if (state.constraints.has('money_now')) { scores.direct_work += 2; scores.military += 1; }
+  if (state.constraints.has('no_debt')) { scores.trades += 1; scores.military += 1; scores.direct_work += 1; }
+  if (state.constraints.has('flexible_location')) scores.military += 1;
+  if (state.constraints.has('family')) { scores.direct_work += 1; scores.military += 1; }
+
+  if (state.timeline === 'fast') { scores.direct_work += 2; scores.entrepreneurial += 1; }
+  if (state.timeline === 'mid') { scores.certification += 2; scores.service_program += 1; }
+  if (state.timeline === 'long') { scores.trades += 2; scores.military += 1; }
+
+  if (state.structure === 'structured') { scores.military += 2; scores.trades += 1; scores.service_program += 1; }
+  if (state.structure === 'independent') { scores.entrepreneurial += 3; }
+  if (state.structure === 'mixed') { scores.certification += 1; scores.direct_work += 1; }
+
+  return Object.entries(scores).sort((a,b) => b[1]-a[1]).map(e => e[0]);
+}
+
+function showResults() {
+  const ranked = scorePaths();
+  const top3 = ranked.slice(0,3);
+  const list = document.getElementById('resultsList');
+  list.innerHTML = '';
+  const altClasses = ['', 'alt', 'alt2'];
+  const fitLabels = ['Strongest fit', 'Worth a look', 'Also consider'];
+
+  top3.forEach((key, i) => {
+    const p = paths[key];
+    const card = document.createElement('div');
+    card.className = 'path-card ' + altClasses[i];
+    card.innerHTML = `
+      <div class="path-top">
+        <div class="path-name">${p.name}</div>
+        <div class="path-fit">${fitLabels[i]}</div>
+      </div>
+      <div class="path-desc">${p.desc}</div>
+      <div class="path-meta">
+        <div class="meta-item"><div class="meta-label">Timeline</div><div class="meta-val">${p.timeline}</div></div>
+        <div class="meta-item"><div class="meta-label">Upfront cost</div><div class="meta-val">${p.cost}</div></div>
+        <div class="meta-item"><div class="meta-label">Starting pay</div><div class="meta-val">${p.startPay}</div></div>
+      </div>
+      <div class="pros-cons">
+        <div class="pc-col">
+          <div class="pc-label" style="color:var(--teal)">Worth it because</div>
+          <ul>${p.pros.map(x => `<li>${x}</li>`).join('')}</ul>
+        </div>
+        <div class="pc-col">
+          <div class="pc-label" style="color:var(--rust)">Go in knowing</div>
+          <ul>${p.cons.map(x => `<li>${x}</li>`).join('')}</ul>
+        </div>
+      </div>
+      <div class="first-step"><b>First step this week:</b> ${p.firstStep}</div>
+    `;
+    list.appendChild(card);
+  });
+
+  goTo(5);
+}
+
+function resetAll() {
+  state.interests.clear();
+  state.constraints.clear();
+  state.timeline = null;
+  state.structure = null;
+  document.querySelectorAll('.option').forEach(o => o.classList.remove('selected'));
+  document.getElementById('next1').disabled = true;
+  document.getElementById('next3').disabled = true;
+  document.getElementById('next4').disabled = true;
+}
+
+renderTrail();
+</script>
+
+</body>
+</html>
